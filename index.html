@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>S/F Ratio Calculator</title>
+<style>
+  :root{
+    --header:#9dc3e6;
+    --input:#fff200;
+    --formula:#cfe2f3;
+    --result:#92d050;
+    --border:#222;
+    --bg:#f3f5f7;
+    --card:#fff;
+    --muted:#667085;
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:var(--bg);
+    color:#111;
+  }
+
+  .page{
+    max-width:1200px;
+    margin:0 auto;
+    padding:24px 16px 48px;
+  }
+
+  h1{
+    text-align:center;
+    margin:0 0 8px;
+    font-size:30px;
+  }
+
+  .intro{
+    text-align:center;
+    color:var(--muted);
+    margin:0 auto 24px;
+    max-width:760px;
+    line-height:1.5;
+  }
+
+  .legend{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+  }
+
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-size:14px;
+  }
+
+  .swatch{
+    width:20px;
+    height:20px;
+    border:1px solid #333;
+  }
+
+  .calculators{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+
+  .calculator{
+    background:var(--card);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 3px 14px rgba(0,0,0,.08);
+  }
+
+  .calc-title{
+    background:var(--header);
+    border:1px solid var(--border);
+    font-size:24px;
+    font-weight:700;
+    text-align:center;
+    padding:10px 12px;
+  }
+
+  .section{
+    margin:16px;
+    border:1px solid var(--border);
+  }
+
+  .row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 92px 115px;
+    min-height:42px;
+    align-items:stretch;
+  }
+
+  .label, .value, .unit{
+    display:flex;
+    align-items:center;
+    padding:7px 8px;
+  }
+
+  .label{
+    font-size:17px;
+  }
+
+  .value{
+    justify-content:flex-end;
+    border-left:1px solid var(--border);
+    font-size:18px;
+  }
+
+  .unit{
+    border-left:1px solid var(--border);
+    font-size:16px;
+  }
+
+  .input-cell{
+    background:var(--input);
+    padding:0;
+  }
+
+  input{
+    width:100%;
+    height:100%;
+    border:0;
+    outline:0;
+    background:transparent;
+    text-align:right;
+    padding:7px 8px;
+    font:inherit;
+    font-size:18px;
+  }
+
+  input:focus{
+    box-shadow:inset 0 0 0 3px rgba(0,86,179,.35);
+  }
+
+  .formula-cell{
+    background:var(--formula);
+  }
+
+  .result{
+    margin:16px;
+    display:grid;
+    grid-template-columns:1fr 160px;
+    border:1px solid var(--border);
+    background:var(--result);
+    min-height:50px;
+    align-items:center;
+    font-weight:700;
+    font-size:24px;
+  }
+
+  .result-label{
+    text-align:center;
+    padding:10px;
+  }
+
+  .result-value{
+    text-align:center;
+    padding:10px;
+  }
+
+  .details{
+    margin:16px;
+    border-top:1px solid #d0d5dd;
+    padding-top:12px;
+  }
+
+  details summary{
+    cursor:pointer;
+    font-weight:700;
+    font-size:16px;
+    padding:8px 0;
+  }
+
+  .formula-list{
+    margin:8px 0 0;
+    padding-left:22px;
+    line-height:1.65;
+    font-size:14px;
+  }
+
+  .formula-list code{
+    background:#f2f4f7;
+    border-radius:4px;
+    padding:2px 4px;
+    white-space:normal;
+  }
+
+  .warning{
+    display:none;
+    margin:0 16px 16px;
+    padding:10px 12px;
+    border:1px solid #f5a623;
+    background:#fff7e6;
+    border-radius:6px;
+    color:#7a4b00;
+    font-size:14px;
+  }
+
+  .footer-note{
+    margin-top:24px;
+    padding:14px 16px;
+    border-radius:8px;
+    background:white;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.5;
+  }
+
+  @media (max-width:850px){
+    .calculators{grid-template-columns:1fr}
+  }
+
+  @media (max-width:520px){
+    .page{padding:14px 8px 36px}
+    h1{font-size:24px}
+    .row{grid-template-columns:minmax(0,1fr) 78px 92px}
+    .label{font-size:15px}
+    .value,input{font-size:16px}
+    .unit{font-size:14px}
+    .calc-title{font-size:21px}
+    .result{grid-template-columns:1fr 120px;font-size:21px}
+  }
+</style>
+</head>
+
+<body>
+<div class="page">
+  <h1>S/F Ratio Calculator</h1>
+  <p class="intro">
+    Isi hanya kotak berwarna kuning. Kotak biru dihitung otomatis berdasarkan rumus,
+    dan hasil S/F ratio ditampilkan pada kotak hijau.
+  </p>
+
+  <div class="legend">
+    <div class="legend-item"><span class="swatch" style="background:var(--input)"></span> Dapat diisi</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--formula)"></span> Formula otomatis</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--result)"></span> Hasil</div>
+  </div>
+
+  <div class="calculators">
+
+    <!-- UNUD -->
+    <section class="calculator">
+      <div class="calc-title">SF ratio - UNUD</div>
+
+      <div class="section">
+        <div class="row">
+          <div class="label">BB</div>
+          <div class="value input-cell"><input id="u_bb" type="number" min="0.1" step="0.1" value="30"></div>
+          <div class="unit">kg</div>
+        </div>
+        <div class="row">
+          <div class="label">RR</div>
+          <div class="value input-cell"><input id="u_rr" type="number" min="1" step="1" value="20"></div>
+          <div class="unit">kali/menit</div>
+        </div>
+        <div class="row">
+          <div class="label">SpO₂</div>
+          <div class="value input-cell"><input id="u_spo2" type="number" min="0" max="100" step="0.1" value="98"></div>
+          <div class="unit">%</div>
+        </div>
+        <div class="row">
+          <div class="label">Oksigenasi</div>
+          <div class="value input-cell"><input id="u_o2" type="number" min="0" step="0.1" value="1"></div>
+          <div class="unit">lpm</div>
+        </div>
+        <div class="row">
+          <div class="label"></div>
+          <div class="value formula-cell" id="u_o2sec">16.7</div>
+          <div class="unit">ml/detik</div>
+        </div>
+        <div class="row">
+          <div class="label">Ratio inspirasi</div>
+          <div class="value input-cell"><input id="u_i" type="number" min="0.1" step="0.1" value="1"></div>
+          <div class="unit"></div>
+        </div>
+        <div class="row">
+          <div class="label">Ratio ekspirasi</div>
+          <div class="value input-cell"><input id="u_e" type="number" min="0.1" step="0.1" value="2"></div>
+          <div class="unit"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <div class="label">VT (4-8 ml/kg)</div>
+          <div class="value input-cell"><input id="u_vtkg" type="number" min="4" max="8" step="0.1" value="6"></div>
+          <div class="unit">ml/kg</div>
+        </div>
+        <div class="row">
+          <div class="label"></div>
+          <div class="value formula-cell" id="u_vt">180.0</div>
+          <div class="unit">ml</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <div class="label">Anatomical deadspace (2/3 × BB)</div>
+          <div class="value formula-cell" id="u_dead">20.0</div>
+          <div class="unit">ml</div>
+        </div>
+        <div class="row">
+          <div class="label">Ti+Te</div>
+          <div class="value formula-cell" id="u_cycle">3.0</div>
+          <div class="unit">detik</div>
+        </div>
+        <div class="row">
+          <div class="label">Ti</div>
+          <div class="value formula-cell" id="u_ti">1.0</div>
+          <div class="unit">detik</div>
+        </div>
+        <div class="row">
+          <div class="label">Te</div>
+          <div class="value formula-cell" id="u_te">2.0</div>
+          <div class="unit">detik</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <div class="label">Aliran oksigen saat inspirasi</div>
+          <div class="value formula-cell" id="u_inspo2">16.7</div>
+          <div class="unit">ml</div>
+        </div>
+        <div class="row">
+          <div class="label">Oksigen dari ruangan</div>
+          <div class="value formula-cell" id="u_roomo2">30.1</div>
+          <div class="unit">ml</div>
+        </div>
+        <div class="row">
+          <div class="label">Total oksigen yang dihirup</div>
+          <div class="value formula-cell" id="u_totalo2">66.8</div>
+          <div class="unit">ml</div>
+        </div>
+        <div class="row">
+          <div class="label">FiO₂</div>
+          <div class="value formula-cell" id="u_fio2">37.1</div>
+          <div class="unit">%</div>
+        </div>
+      </div>
+
+      <div class="warning" id="u_warning"></div>
+
+      <div class="result">
+        <div class="result-label">SF ratio</div>
+        <div class="result-value" id="u_sf">264</div>
+      </div>
+
+      <div class="details">
+        <details>
+          <summary>Lihat detail rumus</summary>
+          <ol class="formula-list" id="u_details"></ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- UI -->
+    <section class="calculator">
+      <div class="calc-title">SF ratio - UI</div>
+
+      <div class="section">
+        <div class="row">
+          <div class="label">BB</div>
+          <div class="value input-cell"><input id="i_bb" type="number" min="0.1" step="0.1" value="30"></div>
+          <div class="unit">kg</div>
+        </div>
+        <div class="row">
+          <div class="label">RR</div>
+          <div class="value input-cell"><input id="i_rr" type="number" min="1" step="1" value="20"></div>
+          <div class="unit">kali/menit</div>
+        </div>
+        <div class="row">
+          <div class="label">SpO₂</div>
+          <div class="value input-cell"><input id="i_spo2" type="number" min="0" max="100" step="0.1" value="98"></div>
+          <div class="unit">%</div>
+        </div>
+        <div class="row">
+          <div class="label">Oksigenasi</div>
+          <div class="value input-cell"><input id="i_o2" type="number" min="0" step="0.1" value="1"></div>
+          <div class="unit">lpm</div>
+        </div>
+        <div class="row">
+          <div class="label"></div>
+          <div class="value formula-cell" id="i_o2sec">16.7</div>
+          <div class="unit">ml/detik</div>
+        </div>
+        <div class="row">
+          <div class="label">Ratio inspirasi</div>
+          <div class="value input-cell"><input id="i_i" type="number" min="0.1" step="0.1" value="1"></div>
+          <div class="unit"></div>
+        </div>
+        <div class="row">
+          <div class="label">Ratio ekspirasi</div>
+          <div class="value input-cell"><input id="i_e" type="number" min="0.1" step="0.1" value="2"></div>
+          <div class="unit"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <div class="label">VT (4-8 ml/kg)</div>
+          <div class="value input-cell"><input id="i_vtkg" type="number" min="4" max="8" step="0.1" value="6"></div>
+          <div class="unit">ml/kg</div>
+        </div>
+        <div class="row">
+          <div class="label"></div>
+          <div class="value formula-cell" id="i_vt">180.0</div>
+          <div class="unit">ml</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <div class="label">Anatomical deadspace (3/4 × BB)</div>
+          <div class="value formula-cell" id="i_dead">22.5</div>
+          <div class="unit">ml</div>
+        </div>
+        <div class="row">
+          <div class="label">Ti+Te</div>
+          <div class="value formula-cell" id="i_cycle">3.0</div>
+          <div class="unit">detik</div>
+        </div>
+        <div class="row">
+          <div class="label">Ti</div>
+          <div class="value formula-cell" id="i_ti">1.0</div>
+          <div class="unit">detik</div>
+        </div>
+        <div class="row">
+          <div class="label">Te</div>
+          <div class="value formula-cell" id="i_te">2.0</div>
+          <div class="unit">detik</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="row">
+          <div class="label">FiO₂ di deadspace</div>
+          <div class="value formula-cell" id="i_deadfio2">11.1</div>
+          <div class="unit">%</div>
+        </div>
+        <div class="row">
+          <div class="label">FiO₂ dari oksigen</div>
+          <div class="value formula-cell" id="i_o2fio2">16.7</div>
+          <div class="unit">%</div>
+        </div>
+        <div class="row">
+          <div class="label">FiO₂ di ruangan</div>
+          <div class="value formula-cell" id="i_roomfio2">29.6</div>
+          <div class="unit">%</div>
+        </div>
+        <div class="row">
+          <div class="label">FiO₂</div>
+          <div class="value formula-cell" id="i_fio2">32.0</div>
+          <div class="unit">%</div>
+        </div>
+      </div>
+
+      <div class="warning" id="i_warning"></div>
+
+      <div class="result">
+        <div class="result-label">SF ratio</div>
+        <div class="result-value" id="i_sf">306</div>
+      </div>
+
+      <div class="details">
+        <details>
+          <summary>Lihat detail rumus</summary>
+          <ol class="formula-list" id="i_details"></ol>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-note">
+    Kalkulator ini mengikuti rumus pada workbook “SF ratio rupa rupa.xlsx”.
+    Kotak kuning adalah input pengguna; kotak biru dihitung otomatis; kotak hijau adalah hasil akhir.
+    Gunakan sebagai alat bantu perhitungan dan verifikasi kembali rumus/hasil sebelum digunakan untuk keputusan klinis.
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const n = id => parseFloat($(id).value);
+  const one = x => Number.isFinite(x) ? x.toFixed(1) : "—";
+  const zero = x => Number.isFinite(x) ? Math.round(x).toString() : "—";
+
+  function showWarning(prefix, messages){
+    const box = $(prefix + "_warning");
+    if(messages.length){
+      box.style.display = "block";
+      box.innerHTML = messages.join("<br>");
+    }else{
+      box.style.display = "none";
+      box.innerHTML = "";
+    }
+  }
+
+  function validBase(prefix){
+    const bb=n(prefix+"_bb"), rr=n(prefix+"_rr"), spo2=n(prefix+"_spo2"),
+          o2=n(prefix+"_o2"), I=n(prefix+"_i"), E=n(prefix+"_e"), vtkg=n(prefix+"_vtkg");
+
+    const warnings=[];
+    if(!(bb>0)) warnings.push("BB harus > 0 kg.");
+    if(!(rr>0)) warnings.push("RR harus > 0 kali/menit.");
+    if(!(spo2>=0 && spo2<=100)) warnings.push("SpO₂ harus 0–100%.");
+    if(!(o2>=0)) warnings.push("Aliran oksigen tidak boleh negatif.");
+    if(!(I>0 && E>0)) warnings.push("Ratio I dan E harus > 0.");
+    if(!(vtkg>=4 && vtkg<=8)) warnings.push("VT harus berada pada rentang 4–8 mL/kg.");
+
+    return {bb,rr,spo2,o2,I,E,vtkg,warnings};
+  }
+
+  function calcUNUD(){
+    const p=validBase("u");
+    showWarning("u",p.warnings);
+    if(p.warnings.length) return;
+
+    const o2sec = p.o2*1000/60;
+    const vt = p.vtkg*p.bb;
+    const dead = (2/3)*p.bb;
+    const cycle = 60/p.rr;
+    const ti = cycle*(p.I/(p.I+p.E));
+    const te = cycle-ti;
+    const inspO2 = o2sec*ti;
+    const roomO2 = (vt-(dead+inspO2))*0.21;
+    const totalO2 = inspO2+dead+roomO2;
+    const fio2 = (totalO2/vt)*100;
+    const sf = 100*p.spo2/fio2;
+
+    $("u_o2sec").textContent=one(o2sec);
+    $("u_vt").textContent=one(vt);
+    $("u_dead").textContent=one(dead);
+    $("u_cycle").textContent=one(cycle);
+    $("u_ti").textContent=one(ti);
+    $("u_te").textContent=one(te);
+    $("u_inspo2").textContent=one(inspO2);
+    $("u_roomo2").textContent=one(roomO2);
+    $("u_totalo2").textContent=one(totalO2);
+    $("u_fio2").textContent=one(fio2);
+    $("u_sf").textContent=zero(sf);
+
+    $("u_details").innerHTML = `
+      <li><code>Aliran O₂ = ${p.o2} × 1000 / 60 = ${one(o2sec)} mL/detik</code></li>
+      <li><code>VT = ${p.vtkg} × ${p.bb} = ${one(vt)} mL</code></li>
+      <li><code>Anatomical deadspace = 2/3 × ${p.bb} = ${one(dead)} mL</code></li>
+      <li><code>1 siklus respirasi = 60 / ${p.rr} = ${one(cycle)} detik</code></li>
+      <li><code>Ti = ${one(cycle)} × ${p.I}/(${p.I}+${p.E}) = ${one(ti)} detik</code></li>
+      <li><code>Te = ${one(cycle)} − ${one(ti)} = ${one(te)} detik</code></li>
+      <li><code>O₂ saat inspirasi = ${one(o2sec)} × ${one(ti)} = ${one(inspO2)} mL</code></li>
+      <li><code>O₂ dari ruangan = [${one(vt)} − (${one(dead)} + ${one(inspO2)})] × 0.21 = ${one(roomO2)} mL</code></li>
+      <li><code>Total O₂ = ${one(inspO2)} + ${one(dead)} + ${one(roomO2)} = ${one(totalO2)} mL</code></li>
+      <li><code>FiO₂ = ${one(totalO2)} / ${one(vt)} × 100 = ${one(fio2)}%</code></li>
+      <li><code>S/F ratio = 100 × ${p.spo2} / ${one(fio2)} = ${zero(sf)}</code></li>
+    `;
+  }
+
+  function calcUI(){
+    const p=validBase("i");
+    showWarning("i",p.warnings);
+    if(p.warnings.length) return;
+
+    const o2sec = p.o2*1000/60;
+    const vt = p.vtkg*p.bb;
+    const dead = 0.75*p.bb;
+    const cycle = 60/p.rr;
+    const ti = cycle*(p.I/(p.I+p.E));
+    const te = cycle-ti;
+
+    // Persis mengikuti formula workbook UI:
+    // F19 = F14*((F17/F15*F7)/F14) = (Te/cycle)*O2sec
+    const deadFiO2 = dead * (((te/cycle)*o2sec)/dead);
+    const oxygenFiO2 = o2sec*1;
+    const roomFiO2 = (vt-dead-o2sec)*0.21;
+    const fio2 = 100*(deadFiO2+oxygenFiO2+roomFiO2)/vt;
+    const sf = 100*p.spo2/fio2;
+
+    $("i_o2sec").textContent=one(o2sec);
+    $("i_vt").textContent=one(vt);
+    $("i_dead").textContent=one(dead);
+    $("i_cycle").textContent=one(cycle);
+    $("i_ti").textContent=one(ti);
+    $("i_te").textContent=one(te);
+    $("i_deadfio2").textContent=one(deadFiO2);
+    $("i_o2fio2").textContent=one(oxygenFiO2);
+    $("i_roomfio2").textContent=one(roomFiO2);
+    $("i_fio2").textContent=one(fio2);
+    $("i_sf").textContent=zero(sf);
+
+    $("i_details").innerHTML = `
+      <li><code>Aliran O₂ = ${p.o2} × 1000 / 60 = ${one(o2sec)} mL/detik</code></li>
+      <li><code>VT = ${p.vtkg} × ${p.bb} = ${one(vt)} mL</code></li>
+      <li><code>Anatomical deadspace = 3/4 × ${p.bb} = ${one(dead)} mL</code></li>
+      <li><code>1 siklus respirasi = 60 / ${p.rr} = ${one(cycle)} detik</code></li>
+      <li><code>Ti = ${one(cycle)} × ${p.I}/(${p.I}+${p.E}) = ${one(ti)} detik</code></li>
+      <li><code>Te = ${one(cycle)} − ${one(ti)} = ${one(te)} detik</code></li>
+      <li><code>FiO₂ di deadspace = deadspace × [((Te / siklus) × aliran O₂) / deadspace] = ${one(deadFiO2)}</code></li>
+      <li><code>FiO₂ dari oksigen = aliran O₂ × 1 = ${one(oxygenFiO2)}</code></li>
+      <li><code>FiO₂ di ruangan = (VT − deadspace − aliran O₂) × 0.21 = ${one(roomFiO2)}</code></li>
+      <li><code>FiO₂ total = 100 × (${one(deadFiO2)} + ${one(oxygenFiO2)} + ${one(roomFiO2)}) / ${one(vt)} = ${one(fio2)}%</code></li>
+      <li><code>S/F ratio = 100 × ${p.spo2} / ${one(fio2)} = ${zero(sf)}</code></li>
+    `;
+  }
+
+  document.querySelectorAll("input").forEach(input=>{
+    input.addEventListener("input",()=>{
+      if(input.id.startsWith("u_")) calcUNUD();
+      if(input.id.startsWith("i_")) calcUI();
+    });
+  });
+
+  calcUNUD();
+  calcUI();
+</script>
+</body>
+</html>
