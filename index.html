@@ -68,7 +68,8 @@
 
   .calculators{
     display:grid;
-    grid-template-columns:1fr 1fr;
+    grid-template-columns:minmax(0, 760px);
+    justify-content:center;
     gap:24px;
   }
 
@@ -230,6 +231,19 @@
     .calc-title{font-size:21px}
     .result{grid-template-columns:1fr 120px;font-size:21px}
   }
+
+  /* Direct numeric typing only: hide browser +/- spinner controls */
+  input[type="number"]{
+    -moz-appearance:textfield;
+    appearance:textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+  }
+
 </style>
 </head>
 
@@ -237,34 +251,41 @@
 <div class="page">
   <h1>S/F Ratio Calculator</h1>
   <p class="intro">
-    Isi hanya kotak berwarna kuning, dan hasil S/F ratio ditampilkan pada kotak hijau.
+    Isi hanya kotak berwarna kuning. Kotak biru dihitung otomatis berdasarkan rumus,
+    dan hasil S/F ratio ditampilkan pada kotak hijau.
   </p>
+
+  <div class="legend">
+    <div class="legend-item"><span class="swatch" style="background:var(--input)"></span> Dapat diisi</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--formula)"></span> Formula otomatis</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--result)"></span> Hasil</div>
+  </div>
 
   <div class="calculators">
 
     <!-- UNUD -->
     <section class="calculator">
-      <div class="calc-title">SF ratio - hanya untuk oksigenasi via nasal kanul</div>
+      <div class="calc-title">SF ratio - UNUD</div>
 
       <div class="section">
         <div class="row">
           <div class="label">BB</div>
-          <div class="value input-cell"><input id="u_bb" type="number" value="30"></div>
+          <div class="value input-cell"><input id="u_bb" type="number" min="0.1" step="0.1" value="30"></div>
           <div class="unit">kg</div>
         </div>
         <div class="row">
           <div class="label">RR</div>
-          <div class="value input-cell"><input id="u_rr" type="number" value="20"></div>
+          <div class="value input-cell"><input id="u_rr" type="number" min="1" step="1" value="20"></div>
           <div class="unit">kali/menit</div>
         </div>
         <div class="row">
           <div class="label">SpO₂</div>
-          <div class="value input-cell"><input id="u_spo2" type="number" step="0.1" value="98"></div>
+          <div class="value input-cell"><input id="u_spo2" type="number" min="0" max="100" step="0.1" value="98"></div>
           <div class="unit">%</div>
         </div>
         <div class="row">
           <div class="label">Oksigenasi</div>
-          <div class="value input-cell"><input id="u_o2" type="number" value="1"></div>
+          <div class="value input-cell"><input id="u_o2" type="number" min="0" step="0.1" value="1"></div>
           <div class="unit">lpm</div>
         </div>
         <div class="row">
@@ -274,12 +295,12 @@
         </div>
         <div class="row">
           <div class="label">Ratio inspirasi</div>
-          <div class="value input-cell"><input id="u_i" type="number" value="1"></div>
+          <div class="value input-cell"><input id="u_i" type="number" min="0.1" step="0.1" value="1"></div>
           <div class="unit"></div>
         </div>
         <div class="row">
           <div class="label">Ratio ekspirasi</div>
-          <div class="value input-cell"><input id="u_e" type="number" value="2"></div>
+          <div class="value input-cell"><input id="u_e" type="number" min="0.1" step="0.1" value="2"></div>
           <div class="unit"></div>
         </div>
       </div>
@@ -287,7 +308,7 @@
       <div class="section">
         <div class="row">
           <div class="label">VT (4-8 ml/kg)</div>
-          <div class="value input-cell"><input id="u_vtkg" type="number" min="4" max="10" value="6"></div>
+          <div class="value input-cell"><input id="u_vtkg" type="number" min="4" max="8" step="0.1" value="6"></div>
           <div class="unit">ml/kg</div>
         </div>
         <div class="row">
@@ -358,7 +379,10 @@
       </div>
     </section>
 
+  </div>
+
   <div class="footer-note">
+    Kalkulator ini mengikuti rumus SF ratio–UNUD pada workbook “SF ratio rupa rupa.xlsx”.
     Kotak kuning adalah input pengguna; kotak biru dihitung otomatis; kotak hijau adalah hasil akhir.
     Gunakan sebagai alat bantu perhitungan dan verifikasi kembali rumus/hasil sebelum digunakan untuk keputusan klinis.
   </div>
@@ -440,62 +464,13 @@
     `;
   }
 
-  function calcUI(){
-    const p=validBase("i");
-    showWarning("i",p.warnings);
-    if(p.warnings.length) return;
-
-    const o2sec = p.o2*1000/60;
-    const vt = p.vtkg*p.bb;
-    const dead = 0.75*p.bb;
-    const cycle = 60/p.rr;
-    const ti = cycle*(p.I/(p.I+p.E));
-    const te = cycle-ti;
-
-    // Persis mengikuti formula workbook UI:
-    // F19 = F14*((F17/F15*F7)/F14) = (Te/cycle)*O2sec
-    const deadFiO2 = dead * (((te/cycle)*o2sec)/dead);
-    const oxygenFiO2 = o2sec*1;
-    const roomFiO2 = (vt-dead-o2sec)*0.21;
-    const fio2 = 100*(deadFiO2+oxygenFiO2+roomFiO2)/vt;
-    const sf = 100*p.spo2/fio2;
-
-    $("i_o2sec").textContent=one(o2sec);
-    $("i_vt").textContent=one(vt);
-    $("i_dead").textContent=one(dead);
-    $("i_cycle").textContent=one(cycle);
-    $("i_ti").textContent=one(ti);
-    $("i_te").textContent=one(te);
-    $("i_deadfio2").textContent=one(deadFiO2);
-    $("i_o2fio2").textContent=one(oxygenFiO2);
-    $("i_roomfio2").textContent=one(roomFiO2);
-    $("i_fio2").textContent=one(fio2);
-    $("i_sf").textContent=zero(sf);
-
-    $("i_details").innerHTML = `
-      <li><code>Aliran O₂ = ${p.o2} × 1000 / 60 = ${one(o2sec)} mL/detik</code></li>
-      <li><code>VT = ${p.vtkg} × ${p.bb} = ${one(vt)} mL</code></li>
-      <li><code>Anatomical deadspace = 3/4 × ${p.bb} = ${one(dead)} mL</code></li>
-      <li><code>1 siklus respirasi = 60 / ${p.rr} = ${one(cycle)} detik</code></li>
-      <li><code>Ti = ${one(cycle)} × ${p.I}/(${p.I}+${p.E}) = ${one(ti)} detik</code></li>
-      <li><code>Te = ${one(cycle)} − ${one(ti)} = ${one(te)} detik</code></li>
-      <li><code>FiO₂ di deadspace = deadspace × [((Te / siklus) × aliran O₂) / deadspace] = ${one(deadFiO2)}</code></li>
-      <li><code>FiO₂ dari oksigen = aliran O₂ × 1 = ${one(oxygenFiO2)}</code></li>
-      <li><code>FiO₂ di ruangan = (VT − deadspace − aliran O₂) × 0.21 = ${one(roomFiO2)}</code></li>
-      <li><code>FiO₂ total = 100 × (${one(deadFiO2)} + ${one(oxygenFiO2)} + ${one(roomFiO2)}) / ${one(vt)} = ${one(fio2)}%</code></li>
-      <li><code>S/F ratio = 100 × ${p.spo2} / ${one(fio2)} = ${zero(sf)}</code></li>
-    `;
-  }
-
   document.querySelectorAll("input").forEach(input=>{
     input.addEventListener("input",()=>{
       if(input.id.startsWith("u_")) calcUNUD();
-      if(input.id.startsWith("i_")) calcUI();
     });
   });
 
   calcUNUD();
-  calcUI();
 </script>
 </body>
 </html>
